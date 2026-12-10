@@ -144,7 +144,7 @@ document.querySelectorAll('.seg button').forEach(btn=>btn.addEventListener('clic
  const c=btn.dataset.cur;
  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
  document.querySelectorAll('.cur').forEach(el=>{el.textContent=el.dataset[c];});
- $('usd-note').hidden=c!=='usd';}));
+ $('usd-note').hidden=c!=='usd';$('gst-note').hidden=c==='usd';}));
 
 /* ---------- form (no backend in this preview) ---------- */
 $('lead').addEventListener('submit',e=>{e.preventDefault();const ok=$('f-name').value.trim()&&$('f-phone').value.trim().length>=8;
