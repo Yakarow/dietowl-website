@@ -82,9 +82,16 @@ function setActive(i){
 
 const J=1.4; // scroll "frames" spent on the coach jumping into the phone
 const clamp=x=>Math.min(1,Math.max(0,x));
+/* coach jump/landing driven directly from scroll (works the same in every browser) */
+const KIN=[[0,0,0,1,1,1],[.24,0,0,1,1,1],[.32,0,6,1.04,.94,1],[.45,-50,-80,1,1,1],[.62,-130,-130,1,1,1],[.8,-220,-70,.55,.55,1],[1,-290,-20,.06,.06,0]];
+const KOUT=[[0,-290,-20,.06,.06,0],[.35,-100,-120,.9,.9,1],[.6,0,4,1.04,.94,1],[.75,0,0,1,1,1],[1,0,0,1,1,1]];
+function kf(K,t){let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const A=K[i],B=K[i+1],u=Math.min(1,Math.max(0,(t-A[0])/((B[0]-A[0])||1))),e=u*u*(3-2*u);return A.map((v,j)=>v+(B[j]-v)*e);}
+const cIn=$('coachIn'),cOut=$('coachOut'),pIn=[...cIn.querySelectorAll('img')],pOut=[...cOut.querySelectorAll('img')];
 function coachScrub(k,o){
- $('coachIn').style.setProperty('--k',k.toFixed(4));
- $('coachOut').style.setProperty('--o',o.toFixed(4));
+ let v=kf(KIN,k);cIn.style.transform=`translate(${v[1]}px,${v[2]}px) scale(${v[3]},${v[4]})`;cIn.style.opacity=v[5];
+ const si=k<.25?0:k<.4?1:k<.6?2:3;pIn.forEach((im,j)=>im.style.opacity=j===si?1:0);
+ v=kf(KOUT,o);cOut.style.transform=`translate(${v[1]}px,${v[2]}px) scale(${v[3]},${v[4]})`;cOut.style.opacity=v[5];
+ const so=o<.4?0:o<.7?1:2;pOut.forEach((im,j)=>im.style.opacity=j===so?1:0);
  const q=clamp((k-.75)/.25),rp=$('ripple');
  rp.style.opacity=q>0&&q<1?(.75*(1-q)).toFixed(3):0;rp.style.transform=`scale(${(.2+2.4*q).toFixed(3)})`;
 }
@@ -117,6 +124,10 @@ visual(0);setActive(0);setFact(0);bars(0);onScroll();
 
 /* ---------- our half: reveal once in view ---------- */
 {const io=new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');o.unobserve(e.target);}}),{threshold:.35});document.querySelectorAll('.hf-item').forEach(el=>io.observe(el));}
+/* play the sample chat once its card is on screen */
+{const chat=document.querySelector('.hf-chat');if(chat){const bs=[...chat.querySelectorAll('.hf-b')],ty=chat.querySelector('.hf-typing');let done=false;
+ const play=()=>{if(done)return;done=true;const T=(f,ms)=>setTimeout(f,ms);T(()=>bs[0].classList.add('show'),400);T(()=>ty.classList.add('show'),1000);T(()=>{ty.classList.remove('show');bs[1].classList.add('show')},2300);T(()=>bs[2].classList.add('show'),3500);};
+ new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){play();o.disconnect();}}),{threshold:.25}).observe(chat);}}
 /* ---------- review marquee: always moving, slows down on hover ---------- */
 (()=>{const mq=document.querySelector('.mq');if(!mq)return;const rows=[...mq.querySelectorAll('.mrow')];
  let speed=1,target=1,x=0,last=performance.now();const BASE=26; /* px per second */
